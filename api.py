@@ -3,6 +3,7 @@ api.py - FastAPI server wrapping the RAG engine (ingest, retriever, chat)
 for consumption by Next.js React frontend.
 """
 
+import os
 from typing import List, Dict, Any, Optional
 from fastapi import FastAPI, File, UploadFile, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -15,11 +16,15 @@ from web_search import perform_web_search
 
 app = FastAPI(title="Docent RAG API")
 
-# Enable CORS for Next.js frontend (localhost:3000 / localhost:3001)
+# Which sites may call the API. Defaults to any origin for local dev; when deployed,
+# set ALLOWED_ORIGINS to the frontend URL(s), comma separated, e.g.
+# ALLOWED_ORIGINS=https://docent-rouge.vercel.app
+ALLOWED_ORIGINS = [o.strip().rstrip("/") for o in os.getenv("ALLOWED_ORIGINS", "*").split(",") if o.strip()]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
+    allow_origins=ALLOWED_ORIGINS,
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -44,6 +49,11 @@ class QueryRequest(BaseModel):
     conversation_history: Optional[List[Dict[str, Any]]] = None
     web_search_enabled: Optional[bool] = False
     active_document: Optional[str] = None
+
+
+@app.get("/")
+def root():
+    return {"name": "Docent API", "health": "/api/health", "docs": "/docs"}
 
 
 @app.get("/api/health")
