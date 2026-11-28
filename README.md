@@ -107,6 +107,13 @@ npm run dev
 
 Open <http://localhost:3000>.
 
+The web app talks to the API at `http://localhost:8000` by default. If your API runs somewhere
+else, set `NEXT_PUBLIC_API_URL` in `next-app/.env.local` and restart `npm run dev`.
+
+If uploading in the sidebar says it can't reach the API, the API terminal is usually the place to
+look: it either isn't running or crashed on start (for example because `python-multipart` is
+missing; `pip install -r requirements.txt` installs it).
+
 ### OPTION B: STREAMLIT APP
 
 ```bash
@@ -155,8 +162,6 @@ Works end to end with both interfaces. Things worth improving:
 
 - There are no automated tests yet
 - Documents are kept in memory, so they're lost when the API restarts
-- The web app has the API address (`http://localhost:8000`) hard-coded; it should come from a
-  setting so it can be deployed
 
 ## REFERENCES
 
