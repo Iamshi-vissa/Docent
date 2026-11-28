@@ -3,6 +3,7 @@
 .env.*
 !.env.example
 *.txt
+!requirements.txt
 *.key
 
 # Python virtual environments
