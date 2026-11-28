@@ -61,7 +61,16 @@ def get_documents():
 
 @app.post("/api/upload")
 async def upload_documents(files: List[UploadFile] = File(...)):
-    model = get_model()
+    # An unhandled exception here turns into a bare 500 without CORS headers,
+    # which the browser only reports as "Failed to fetch". Return a real error instead.
+    try:
+        model = get_model()
+    except Exception as e:
+        raise HTTPException(
+            status_code=503,
+            detail=f"Could not load the embedding model ({e}). Check your internet connection for the first download."
+        )
+
     processed_count = 0
     errors = []
 
@@ -85,6 +94,9 @@ async def upload_documents(files: List[UploadFile] = File(...)):
             errors.append(f"{filename}: {str(ie)}")
         except Exception as e:
             errors.append(f"{filename}: {str(e)}")
+
+    if processed_count == 0 and errors:
+        raise HTTPException(status_code=422, detail="; ".join(errors))
 
     return {
         "status": "success",
