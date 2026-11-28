@@ -1,0 +1,51 @@
+# Pushes the API files to the Hugging Face Space whenever they change on main.
+# Needs a repo secret HF_TOKEN (write token) and a repo variable HF_SPACE (e.g. yourname/docent-api).
+name: Sync API to Hugging Face Space
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - api.py
+      - ingest.py
+      - retriever.py
+      - chat.py
+      - web_search.py
+      - requirements-api.txt
+      - Dockerfile
+      - .dockerignore
+      - deploy/huggingface/**
+  workflow_dispatch:
+
+jobs:
+  sync:
+    if: vars.HF_SPACE != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - run: pip install huggingface_hub
+
+      - name: Upload to Space
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_SPACE: ${{ vars.HF_SPACE }}
+        run: |
+          mkdir _space
+          cp api.py ingest.py retriever.py chat.py web_search.py requirements-api.txt Dockerfile .dockerignore _space/
+          cp deploy/huggingface/README.md _space/README.md
+          python - <<'EOF'
+          import os
+          from huggingface_hub import HfApi
+
+          HfApi(token=os.environ["HF_TOKEN"]).upload_folder(
+              folder_path="_space",
+              repo_id=os.environ["HF_SPACE"],
+              repo_type="space",
+              commit_message=f"Sync from GitHub {os.environ['GITHUB_SHA'][:7]}",
+          )
+          EOF
