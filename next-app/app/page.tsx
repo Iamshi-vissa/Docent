@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Sidebar from "@/components/Sidebar";
 import AIQnAMenu from "@/components/AIQnAMenu";
+import { apiFetch } from "@/lib/api";
 
 export default function Page() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
@@ -19,7 +20,7 @@ export default function Page() {
 
   const handleReset = async () => {
     try {
-      await fetch("http://localhost:8000/api/reset", { method: "POST" });
+      await apiFetch("/api/reset", { method: "POST" });
     } catch (e) {
       console.error("Failed to reset backend state", e);
     }

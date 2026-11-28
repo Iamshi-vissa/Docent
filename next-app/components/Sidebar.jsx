@@ -11,6 +11,7 @@ import {
   BookOpen,
   PanelLeftClose
 } from "lucide-react";
+import { apiFetch } from "@/lib/api";
 
 export default function Sidebar({ documents, setDocuments, onReset, messages, isOpen, onToggle, activeDocument, setActiveDocument }) {
   const [isUploading, setIsUploading] = useState(false);
@@ -29,22 +30,20 @@ export default function Sidebar({ documents, setDocuments, onReset, messages, is
     });
 
     try {
-      const res = await fetch("http://localhost:8000/api/upload", {
+      const data = await apiFetch("/api/upload", {
         method: "POST",
         body: formData,
       });
-
-      if (!res.ok) {
-        const errData = await res.json();
-        throw new Error(errData.detail || "Failed to upload document");
-      }
-
-      const data = await res.json();
       setDocuments(data.documents || {});
+      if (data.errors?.length) {
+        setUploadError(data.errors.join("; "));
+      }
     } catch (err) {
       setUploadError(err.message);
     } finally {
       setIsUploading(false);
+      // let the same file be picked again after a failed attempt
+      e.target.value = "";
     }
   };
 

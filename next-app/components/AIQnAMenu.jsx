@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Silk from "@/components/Silk";
+import { apiFetch } from "@/lib/api";
 import { 
   Send, 
   Sparkles, 
@@ -48,7 +49,7 @@ export default function AIQnAMenu({ documents, messages, setMessages, isSidebarO
         .filter((m) => m.role === "user" || m.role === "assistant")
         .map((m) => ({ role: m.role, content: m.content }));
 
-      const res = await fetch("http://localhost:8000/api/query", {
+      const data = await apiFetch("/api/query", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -57,14 +58,6 @@ export default function AIQnAMenu({ documents, messages, setMessages, isSidebarO
           active_document: activeDocument,
         }),
       });
-
-
-      if (!res.ok) {
-        const errData = await res.json();
-        throw new Error(errData.detail || "Error communicating with RAG backend");
-      }
-
-      const data = await res.json();
 
       const assistantMsg = {
         id: (Date.now() + 1).toString(),
