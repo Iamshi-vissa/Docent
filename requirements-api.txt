@@ -1,0 +1,13 @@
+fastapi
+uvicorn
+python-multipart
+python-dotenv
+openai
+sentence-transformers
+faiss-cpu
+numpy
+langchain-text-splitters
+pypdf
+python-docx
+python-pptx
+ddgs
