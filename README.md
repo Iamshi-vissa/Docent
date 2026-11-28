@@ -130,6 +130,42 @@ Put these in `.env`:
 |---|---|---|
 | `GROQ_API_KEY` | yes | Your Groq API key |
 | `GROQ_MODEL` | no | Model name, default `llama-3.3-70b-versatile` |
+| `ALLOWED_ORIGINS` | no | Sites allowed to call the API, comma separated. Default: any |
+
+## DEPLOYING
+
+The web app and the API are deployed separately. Vercel only runs the Next.js app; it can't run
+the API (PyTorch and the embedding model are far over its size limit). The API runs on a free
+Hugging Face Space using the `Dockerfile` in this repo.
+
+**1. Create the Space.** On [huggingface.co/new-space](https://huggingface.co/new-space) pick
+*Docker* → *Blank*, CPU basic (free). Call it e.g. `docent-api`.
+
+**2. Add its settings.** In the Space, open *Settings → Variables and secrets*:
+
+- secret `GROQ_API_KEY` = your Groq key
+- variable `ALLOWED_ORIGINS` = your Vercel URL, e.g. `https://docent-rouge.vercel.app`
+
+**3. Connect GitHub to the Space.** Create a *write* token at
+[huggingface.co/settings/tokens](https://huggingface.co/settings/tokens). In this GitHub repo, open
+*Settings → Secrets and variables → Actions* and add:
+
+- secret `HF_TOKEN` = that token
+- variable `HF_SPACE` = `your-hf-username/docent-api`
+
+Then go to *Actions → Sync API to Hugging Face Space → Run workflow*. After that it runs by itself
+whenever the API files change on `main`. The Space takes a few minutes to build; when it's done,
+`https://your-hf-username-docent-api.hf.space/api/health` returns `{"status": "ok", ...}`.
+
+**4. Point the web app at it.** In Vercel, open *Settings → Environment Variables* and add
+`NEXT_PUBLIC_API_URL` = `https://your-hf-username-docent-api.hf.space`, then redeploy. The value is
+baked in at build time, so it only takes effect after a new deployment.
+
+The Groq key belongs on the Space, not on Vercel. Never add it as a `NEXT_PUBLIC_` variable; those
+are visible to anyone who opens the site.
+
+Free Spaces go to sleep after about two days without use. The first request after that wakes it
+up, which takes a minute or so; uploads fail until it's awake.
 
 ## API
 
@@ -162,6 +198,8 @@ Works end to end with both interfaces. Things worth improving:
 
 - There are no automated tests yet
 - Documents are kept in memory, so they're lost when the API restarts
+- Everyone using a deployed API shares one document index: other visitors can query your
+  uploads, and *Reset* clears them for everybody
 
 ## REFERENCES
 

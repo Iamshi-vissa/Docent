@@ -4,6 +4,7 @@
 !.env.example
 *.txt
 !requirements.txt
+!requirements-api.txt
 *.key
 
 # Python virtual environments
